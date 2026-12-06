@@ -70,12 +70,42 @@ body {
     to   { transform: scale(1); opacity: 1; }
 }
 
-.gif_container img {
-    width: 180px;
-    height: 180px;
-    object-fit: contain;
-    border-radius: 20px;
+/* ---------- Particle flower stage ---------- */
+.flower-stage {
+    position: relative;
+    width: 100%;
+    height: clamp(210px, 38dvh, 290px);
+    margin-bottom: 6px;
+    border-radius: 22px;
+    overflow: hidden;
+    background:
+        radial-gradient(ellipse at 50% 38%, rgba(255, 90, 140, 0.22), transparent 62%),
+        radial-gradient(ellipse at 50% 100%, #2a0a1f, #0d0309 78%);
+    box-shadow: inset 0 0 40px rgba(0, 0, 0, 0.55), 0 10px 30px rgba(194, 24, 91, 0.25);
 }
+
+.flower-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    filter: drop-shadow(0 0 10px rgba(255, 90, 140, 0.35));
+}
+
+.flower-label {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 10px;
+    text-align: center;
+    font-family: 'Comfortaa', 'Arial', sans-serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.02em;
+    color: rgba(255, 225, 235, 0.92);
+    text-shadow: 0 0 12px rgba(255, 90, 140, 0.7);
+    transition: opacity 0.6s ease;
+}
+
+.flower-label.swap { opacity: 0; }
 
 h1 {
     font-family: 'Comfortaa', 'Arial', sans-serif;
