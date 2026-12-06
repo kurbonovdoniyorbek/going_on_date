@@ -23,6 +23,7 @@
 
     let current = 0;
     const LAST_FORM_STEP = 5; // summary
+    const flowerBase = window.Flowers ? Flowers.index() : 0;   // every step gets its own flower
 
     // ---------- Progress dots (steps 1..5) ----------
     for (let i = 1; i <= LAST_FORM_STEP; i++) progress.appendChild(document.createElement("span"));
@@ -42,6 +43,7 @@
         s.classList.toggle("back", isBack);
         s.classList.add("active");
         renderProgress();
+        if (window.Flowers) Flowers.show(flowerBase + current);
         window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
         if (current === 5) renderSummary();
     }
