@@ -36,7 +36,8 @@ A cute website to ask Gulasal out — and let her plan the whole date. Every pla
 |---|---|
 | `index.html` | Main page with the question |
 | `script.js` | Yes/No button logic and hearts |
-| `styles.css` | Shared styles |
+| `flowers.js` | 3D particle-flower animation (roses → lilies → sunflowers → hydrangeas → lavender) |
+| `styles.css` | Shared styles, incl. the flower stage |
 | `yes_page.html` | The date planner |
 | `planner.js` | Planner steps, summary, sending to Telegram |
 | `yes_style.css` | Planner styles |
@@ -47,3 +48,4 @@ A cute website to ask Gulasal out — and let her plan the whole date. Every pla
 - Activities / food options — the buttons in `yes_page.html` (copy a `<button class="chip">` line and change it)
 - No-button texts — `messages` in `script.js`
 - Colors — variables at the top of `styles.css`
+- Flower animation — bouquets, captions and timing (`HOLD`, `MORPH`) in `flowers.js`; the dark stage look is `.flower-stage` in `styles.css`
