@@ -13,8 +13,8 @@
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const isSmall = Math.min(window.innerWidth, window.innerHeight) < 500;
     const N = isSmall ? 5200 : 7000;          // particles per bouquet
-    const HOLD = 4.2;                          // seconds each bouquet stays
-    const MORPH = 2.4;                         // seconds the dissolve takes
+    const HOLD = 3.0;                          // seconds each bouquet stays
+    const MORPH = 1.8;                         // seconds the dissolve takes
 
     // ---------- tiny helpers ----------
     function rng(seed) {                       // seeded random → same bouquets every visit
@@ -89,26 +89,43 @@
         return out;
     }
 
-    function sunflower(m, R, rnd) {
+    function sunflower(m, R, rnd, pal) {                                        // also daisies, via palette
+        pal = pal || {};
+        const d1 = pal.d1 || [55, 28, 10], d2 = pal.d2 || [185, 115, 20];
+        const p1 = pal.p1 || [255, 195, 15], p2 = pal.p2 || [255, 140, 0];
+        const PN = pal.n || 20, PW = pal.w || 0.13, discF = pal.disc || 0.42, DR = pal.dr || 0.36;
         const out = [];
-        const discN = Math.floor(m * 0.42);
+        const discN = Math.floor(m * discF);
         for (let i = 0; i < discN; i++) {                                       // seed head (phyllotaxis)
-            const r = 0.36 * R * Math.sqrt(i / discN);
+            const r = DR * R * Math.sqrt(i / discN);
             const a = i * 2.39996;
-            const c = mix([55, 28, 10], [185, 115, 20], Math.pow(r / (0.36 * R), 1.6));
-            out.push(P(Math.cos(a) * r, 0.05 * R * (1 - r / (0.4 * R)), Math.sin(a) * r, jitter(c, rnd, 0.3)));
+            const c = mix(d1, d2, Math.pow(r / (DR * R), 1.6));
+            out.push(P(Math.cos(a) * r, 0.05 * R * (1 - r / ((DR + 0.04) * R)), Math.sin(a) * r, jitter(c, rnd, 0.3)));
         }
         while (out.length < m) {                                                // petals, two rows
             const row = rnd() < 0.55 ? 0 : 1;
-            const n = 20;
-            const k = Math.floor(rnd() * n);
-            const a = (k + row * 0.5) * TAU / n + (rnd() - 0.5) * 0.04;
+            const k = Math.floor(rnd() * PN);
+            const a = (k + row * 0.5) * TAU / PN + (rnd() - 0.5) * 0.04;
             const s = rnd();
-            const r = R * (0.34 + 0.66 * s);
-            const w = (rnd() * 2 - 1) * Math.sin(Math.PI * clamp(s * 0.95 + 0.04)) * 0.13 * R * 1.9;
+            const r = R * (DR - 0.02 + (1.02 - DR) * s);
+            const w = (rnd() * 2 - 1) * Math.sin(Math.PI * clamp(s * 0.95 + 0.04)) * PW * R * 1.9;
             const y = -0.1 * R * s * s + row * -0.03 * R;
-            const c = mix([255, 195, 15], [255, 140, 0], rnd() * 0.5 + s * 0.3);
+            const c = mix(p1, p2, rnd() * 0.5 + s * 0.3);
             out.push(P(Math.cos(a) * r - Math.sin(a) * w, y, Math.sin(a) * r + Math.cos(a) * w, jitter(c, rnd, 0.15)));
+        }
+        return out;
+    }
+
+    function tulip(m, R, rnd, pal) {                                            // cup of 6 petals with pointed tips
+        const out = [];
+        for (let i = 0; i < m; i++) {
+            const k = Math.floor(rnd() * 6), s = rnd(), w = rnd() * 2 - 1;
+            const ang = k * TAU / 6 + w * (TAU / 12) * 1.05 * (1 - 0.65 * s * s * s);
+            const r = R * (0.35 + 0.55 * Math.sin(s * Math.PI * 0.9)) * (k % 2 ? 0.92 : 1);
+            let c = mix(pal.a, pal.b, s);
+            if (Math.abs(w) < 0.14) c = mix(c, pal.b, 0.5);                     // lighter mid-rib
+            if (Math.abs(w) > 0.88) c = [c[0] * 0.6, c[1] * 0.6, c[2] * 0.6];   // shadowed seams
+            out.push(P(Math.cos(ang) * r, R * 1.25 * s, Math.sin(ang) * r, jitter(c, rnd, 0.18)));
         }
         return out;
     }
@@ -150,7 +167,7 @@
         return out;
     }
 
-    const HEADS = { rose, lily, sunflower, hydrangea, spike };
+    const HEADS = { rose, lily, sunflower, hydrangea, spike, tulip };
 
     // ---------- stems & leaves ----------
     const GREEN_A = [30, 120, 55], GREEN_B = [110, 200, 90];
@@ -210,6 +227,19 @@
             { t: "hydrangea", pos: [0.38, 0.4, -0.04], R: 0.44, pal: { a: [235, 120, 190], b: [200, 90, 175] } },
             { t: "hydrangea", pos: [0.0, -0.02, 0.28], R: 0.4, pal: { a: [150, 120, 235], b: [105, 100, 225] } },
         ] },
+        { name: "Tulips, fresh like spring 🌷", seed: 66, leaves: 4, leafLen: 0.8, heads: [
+            { t: "tulip", pos: [-0.62, 0.3, 0.0], R: 0.36, lean: [0.15, 0.2], pal: { a: [150, 8, 30], b: [255, 70, 90] } },
+            { t: "tulip", pos: [-0.3, 0.55, -0.1], R: 0.36, lean: [0.1, 0.08], pal: { a: [220, 60, 130], b: [255, 170, 205] } },
+            { t: "tulip", pos: [0.05, 0.4, 0.15], R: 0.38, lean: [0.2, 0.0], pal: { a: [255, 140, 10], b: [255, 230, 90] } },
+            { t: "tulip", pos: [0.38, 0.58, -0.08], R: 0.36, lean: [0.1, -0.1], pal: { a: [110, 40, 170], b: [215, 135, 240] } },
+            { t: "tulip", pos: [0.68, 0.26, 0.05], R: 0.36, lean: [0.15, -0.25], pal: { a: [225, 50, 70], b: [255, 150, 150] } },
+        ] },
+        { name: "Daisies, just because 🌼", seed: 77, leaves: 3, leafLen: 0.6, heads: [
+            [[-0.6, 0.25, 0.0], 0.34, [1.1, 0.25]], [[-0.2, 0.5, -0.1], 0.32, [1.0, 0.1]],
+            [[0.25, 0.4, 0.05], 0.34, [1.1, -0.2]], [[0.62, 0.18, 0.0], 0.32, [1.0, -0.35]],
+            [[-0.3, 0.02, 0.3], 0.33, [1.2, 0.15]], [[0.2, -0.04, 0.32], 0.33, [1.2, -0.1]],
+        ].map(([pos, R, lean]) => ({ t: "sunflower", pos, R, lean,
+            pal: { d1: [240, 165, 10], d2: [255, 215, 60], p1: [255, 255, 255], p2: [255, 215, 235], n: 26, w: 0.075, disc: 0.3, dr: 0.22 } })) },
         { name: "Lavender evenings 💜", seed: 55, leaves: 0, leafLen: 0, heads:
             [-0.72, -0.5, -0.3, -0.1, 0.1, 0.3, 0.5, 0.72, 0.0].map((x, i) => ({
                 t: "spike", pos: [x * 1.05, 0.62 - Math.abs(x) * 0.55 + (i === 8 ? 0.2 : 0), (i % 3 - 1) * 0.14],
@@ -266,13 +296,14 @@
         return { name: def.name, pos, col, size };
     }
 
-    // ---------- the animated stage ----------
-    function Stage(canvas) {
-        const ctx = canvas.getContext("2d");
-        const label = canvas.parentElement.querySelector(".flower-label");
-        const sets = BOUQUETS.map(buildBouquet);
+    // ---------- shared data (built once, used by every stage on the page) ----------
+    const NB = BOUQUETS.length;
+    const BUILT = [];
+    const getSet = i => BUILT[i] || (BUILT[i] = buildBouquet(BOUQUETS[i]));
+
+    const delay = new Float32Array(N), scatter = new Float32Array(N * 3);
+    (function () {
         const rnd = rng(99);
-        const delay = new Float32Array(N), scatter = new Float32Array(N * 3);
         for (let i = 0; i < N; i++) {
             delay[i] = rnd() * 0.38;
             const a = rnd() * TAU, b = Math.acos(2 * rnd() - 1), r = 0.4 + rnd() * 0.9;
@@ -280,6 +311,34 @@
             scatter[i * 3 + 1] = Math.cos(b) * r * 0.8 + 0.25;                  // drift upward as it dissolves
             scatter[i * 3 + 2] = Math.sin(b) * Math.sin(a) * r;
         }
+    })();
+
+    // Every page load starts on the NEXT flower (so a refresh never shows the same one twice)
+    let requested = 0;
+    try {
+        const v = sessionStorage.getItem("flowerIdx");
+        requested = v === null ? 0 : (parseInt(v, 10) + 1) % NB;
+        sessionStorage.setItem("flowerIdx", String(requested));
+    } catch (e) { /* storage blocked: start at 0 */ }
+    const START = requested;
+    const stages = [];
+
+    // Public API: Flowers.show(i) · Flowers.next() · Flowers.index() · Flowers.count
+    const API = window.Flowers = {
+        count: NB,
+        index: () => requested,
+        show(i) {
+            requested = ((i % NB) + NB) % NB;
+            try { sessionStorage.setItem("flowerIdx", String(requested)); } catch (e) { /* ignore */ }
+            stages.forEach(s => s.show(requested));
+        },
+        next() { API.show(requested + 1); },
+    };
+
+    // ---------- the animated stage ----------
+    function Stage(canvas) {
+        const ctx = canvas.getContext("2d");
+        const label = canvas.parentElement.querySelector(".flower-label");
         const zs = new Float32Array(N), sxA = new Float32Array(N), syA = new Float32Array(N);
         const szA = new Float32Array(N), cr = new Float32Array(N), cg = new Float32Array(N), cb = new Float32Array(N);
         const order = new Uint16Array(N).map((_, i) => i);
@@ -292,12 +351,23 @@
             canvas.height = Math.max(1, Math.round(h * dpr));
         }
 
-        let cur = 0, next = 1, clock = 0, last = 0, morphing = false, swapped = false;
-        if (label) label.textContent = sets[0].name;
+        let cur = START, next = START, pending = null, clock = 0, last = 0, morphing = false, swapped = false;
+        if (label) label.textContent = getSet(cur).name;
+
+        function startMorph(to) {
+            next = to; morphing = true; swapped = false; clock = HOLD;
+            if (label) label.classList.add("swap");
+        }
+
+        function show(i) {
+            if (reduceMotion) { cur = next = i; if (label) label.textContent = getSet(i).name; draw(0); return; }
+            if (morphing) { pending = i; return; }
+            if (i !== cur) startMorph(i);
+        }
 
         function draw(time) {
             if (!w || !h) return;
-            const A = sets[cur], B = sets[next];
+            const A = getSet(cur), B = getSet(next);
             const T = morphing ? clamp((clock - HOLD) / MORPH) : 0;
             const yaw = reduceMotion ? 0.25 : Math.sin(time * 0.45) * 0.55;
             const tilt = 0.12 + (reduceMotion ? 0 : Math.sin(time * 0.3) * 0.04);
@@ -342,15 +412,24 @@
             }
         }
 
+        const me = { show };
+        stages.push(me);
+
         function frame(now) {
+            if (!canvas.isConnected) { stages.splice(stages.indexOf(me), 1); return; }   // e.g. login screen removed
             const t = now / 1000, dt = Math.min(0.05, last ? t - last : 0);
             last = t;
             clock += dt;
-            if (!morphing && clock > HOLD) { morphing = true; swapped = false; if (label) label.classList.add("swap"); }
+            if (!morphing && clock > HOLD) {                                     // time for the next flower
+                if (cur === requested) API.next(); else show(requested);
+            }
             if (morphing) {
                 const T = (clock - HOLD) / MORPH;
-                if (!swapped && T > 0.45) { swapped = true; if (label) { label.textContent = sets[next].name; label.classList.remove("swap"); } }
-                if (T >= 1) { cur = next; next = (next + 1) % sets.length; clock = 0; morphing = false; }
+                if (!swapped && T > 0.45) { swapped = true; if (label) { label.textContent = getSet(next).name; label.classList.remove("swap"); } }
+                if (T >= 1) {
+                    cur = next; clock = 0; morphing = false;
+                    if (pending !== null) { const p = pending; pending = null; if (p !== cur) startMorph(p); }
+                }
             }
             draw(t);
             requestAnimationFrame(frame);
@@ -365,4 +444,8 @@
     }
 
     document.querySelectorAll(".flower-canvas").forEach(Stage);
+
+    // build the other bouquets quietly in the background so no dissolve ever stutters
+    let warm = 0;
+    (function warmUp() { if (warm < NB) { getSet(warm++); setTimeout(warmUp, 60); } })();
 })();

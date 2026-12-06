@@ -38,6 +38,7 @@ let yesScale = 1;
 function handleNoClick() {
     noBtn.textContent = messages[noCount % messages.length];
     noCount++;
+    window.Flowers && Flowers.next();                 // every "No" brings a new flower 🌸
 
     // "Yes" grows, but not forever (it used to overflow the screen)
     yesScale = Math.min(yesScale * 1.3, MAX_YES_SCALE);

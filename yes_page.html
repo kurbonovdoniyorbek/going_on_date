@@ -13,17 +13,18 @@
     <link rel="stylesheet" href="./yes_style.css">
 </head>
 <body class="planner-page">
+    <script src="gate.js"></script>
     <div class="hearts" aria-hidden="true"></div>
 
     <main class="card planner">
+        <div class="flower-stage compact" role="img" aria-label="An animated bouquet of flowers">
+            <canvas class="flower-canvas"></canvas>
+            <span class="flower-label"></span>
+        </div>
         <div class="progress" id="progress" aria-hidden="true"></div>
 
         <!-- STEP 0 — celebration -->
         <section class="step active" data-step="0">
-            <div class="flower-stage" role="img" aria-label="An animated bouquet of flowers">
-                <canvas class="flower-canvas"></canvas>
-                <span class="flower-label"></span>
-            </div>
             <h1 class="header_text">I knew you'd say yes, <span class="her-name">Gulasal</span>! ❤️</h1>
             <p class="sub">Now let's plan our perfect date — you choose everything 💫</p>
             <button type="button" class="btn primary" data-next>Let's plan it →</button>
