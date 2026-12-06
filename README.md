@@ -1,6 +1,6 @@
 # 💌 going_on_date
 
-A cute website to ask Gulasal out — and let her plan the whole date. Every plan she submits is sent straight to your Telegram.
+A cute website to ask Gulasal out — and let her plan the whole date. Every plan she submits can be sent to your Telegram.
 
 ## How it works
 1. **Main page** — "Gulasal, will you go on a date with me?"
@@ -11,25 +11,15 @@ A cute website to ask Gulasal out — and let her plan the whole date. Every pla
    - 🎯 Choose up to 3 activities (coffee, dinner, movie, park, bowling…)
    - 😋 Choose food (plov, shashlik, pizza, sushi…)
    - ✨ Dress vibe, pick-up or meet there, and a personal note
-   - 💌 Review and **Send** → the plan arrives in your Telegram
+   - 💌 Review and **Send** → the plan reaches you on Telegram
 3. She can tap **Plan another date** any time — every new plan is sent to you too.
 
-## ⚙️ Setup: receive her plans in Telegram (5 minutes)
-1. In Telegram, open **@BotFather** → send `/newbot` → choose any name → copy the **token** it gives you.
-2. Open your new bot and press **Start** (send it any message, e.g. "hi").
-3. In a browser, open: `https://api.telegram.org/bot<YOUR_TOKEN>/getUpdates`
-   Find `"chat":{"id":123456789` — that number is your **chat id**.
-4. Open `config.js` and fill in:
-   ```js
-   TELEGRAM_BOT_TOKEN: "7123456789:AAH...xyz",
-   TELEGRAM_CHAT_ID: "123456789",
-   MY_TELEGRAM_USERNAME: "your_username",   // without @
-   ```
-5. Upload the files to GitHub and turn on **GitHub Pages** (Settings → Pages → Branch: `main` → Save). Send her the link 💌
+## ⚙️ Telegram delivery (optional)
+Do **not** put a bot token in `config.js` — GitHub Pages serves every file publicly, so anyone could read it.
 
-> **Note:** the bot token will be visible in the public code. The worst anyone could do with it is send messages through this bot, so create a bot just for this site and don't reuse it for anything important.
+With the Telegram fields empty (the default), after she taps **Send** she sees a "Send on Telegram" button and a "Copy the plan" button, so the plan still reaches you. Set `MY_TELEGRAM_USERNAME` (without @) in `config.js` so the button opens a chat with you.
 
-**If Telegram isn't set up (or sending fails)**, she'll see a "Send on Telegram" button and a "Copy the plan" button, so the plan still reaches you.
+To get plans delivered automatically, send them through a small server-side function (e.g. a Cloudflare Worker or Vercel function) that keeps the bot token as a secret, and point `sendToTelegram` in `planner.js` at it.
 
 ## Files
 | File | What's inside |
